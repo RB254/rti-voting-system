@@ -51,18 +51,18 @@
   --maroon-deep: #4A0D0D;
   --terracotta: #E0663B;
   --amber-gold: #E68A19;
-  --canvas: #F7F7F7;
+  --canvas: #F9F9F9;
   --input-gray: #EBEFF2;
-  --charcoal: #0A0A0A;
+  --charcoal: #1A1A1A;
 
-  --background: #F7F7F7;
-  --foreground: #0A0A0A;
+  --background: #F9F9F9;
+  --foreground: #1A1A1A;
   --card: #FFFFFF;
-  --card-foreground: #0A0A0A;
+  --card-foreground: #1A1A1A;
   --primary: #7A1C1C;
   --primary-foreground: #FFFFFF;
   --secondary: #EBEFF2;
-  --secondary-foreground: #0A0A0A;
+  --secondary-foreground: #1A1A1A;
   --muted: #EBEFF2;
   --muted-foreground: #5B5B5B;
   --accent: #E0663B;

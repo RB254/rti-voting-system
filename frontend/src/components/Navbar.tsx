@@ -9,9 +9,9 @@ export function Navbar() {
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-border">
+    <header className="sticky top-0 z-50 bg-[#F9F9F9]/80 backdrop-blur-lg border-b border-black/5 transition-all duration-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="shrink-0">
+        <Link to="/" className="shrink-0 hover:opacity-80 transition-opacity">
           <Logo />
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-charcoal/80">
