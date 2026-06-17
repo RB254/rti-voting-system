@@ -3,7 +3,7 @@ const Election = require("../models/Election");
 const Vote = require("../models/Vote");
 const User = require("../models/User");
 
-const castBallot = async (req, res) => {
+const castBallot = async (req, res, next) => {
   const { electionId, selections } = req.body;
   const userId = req.user._id;
 
@@ -13,14 +13,17 @@ const castBallot = async (req, res) => {
   try {
     const election = await Election.findOne({ id: electionId }).session(session);
     if (!election) {
+      res.status(404);
       throw new Error("Election not found");
     }
     if (election.status !== "active") {
+      res.status(400);
       throw new Error("Election is not active");
     }
 
     const user = await User.findById(userId).session(session);
     if (user.hasVotedIn.includes(electionId)) {
+      res.status(400);
       throw new Error("User has already voted in this election");
     }
 
@@ -28,6 +31,7 @@ const castBallot = async (req, res) => {
     for (const position of election.positions) {
       const candidateId = selections[position.id];
       if (!candidateId) {
+        res.status(400);
         throw new Error(`No selection for position ${position.title}`);
       }
       voteRecords.push({
@@ -53,15 +57,15 @@ const castBallot = async (req, res) => {
       timestamp: v.timestamp.toISOString()
     }));
 
-    res.status(201).json(results);
+    res.status(201).json({ success: true, message: "Ballot cast successfully", data: results });
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
-    res.status(400).json({ message: error.message });
+    next(error);
   }
 };
 
-const getResults = async (req, res) => {
+const getResults = async (req, res, next) => {
   try {
     const { electionId } = req.params;
     const votes = await Vote.find({ electionId });
@@ -73,9 +77,9 @@ const getResults = async (req, res) => {
       results[v.positionId][v.candidateId]++;
     }
 
-    res.json(results);
+    res.json({ success: true, data: results });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 };
 

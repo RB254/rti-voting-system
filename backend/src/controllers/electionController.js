@@ -1,33 +1,34 @@
 const Election = require("../models/Election");
 
-const getActiveElections = async (req, res) => {
+const getActiveElections = async (req, res, next) => {
   try {
     const elections = await Election.find({ status: "active" });
-    res.json(elections);
+    res.json({ success: true, data: elections });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 };
 
-const getAllElections = async (req, res) => {
+const getAllElections = async (req, res, next) => {
   try {
     const elections = await Election.find({});
-    res.json(elections);
+    res.json({ success: true, data: elections });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 };
 
-const getElectionById = async (req, res) => {
+const getElectionById = async (req, res, next) => {
   try {
     const election = await Election.findOne({ id: req.params.id });
     if (election) {
-      res.json(election);
+      res.json({ success: true, data: election });
     } else {
-      res.status(404).json({ message: "Election not found" });
+      res.status(404);
+      throw new Error("Election not found");
     }
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 };
 

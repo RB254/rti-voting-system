@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 import { BarChart3, Plus, Users, Vote } from "lucide-react";
 import { AppShell } from "@/layouts/AppShell";
@@ -8,14 +8,171 @@ import { useElections } from "@/context/ElectionContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { adminService } from "@/services/adminService";
+import { User as UserType } from "@/context/AuthContext";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Kenya Railways Student Vote" }] }),
   component: () => <ProtectedRoute requireRole="admin"><AdminPage /></ProtectedRoute>,
 });
 
+function ElectionResultCard({ election }: { election: any }) {
+  const { resultsFor } = useElections();
+  const [results, setResults] = useState<Record<string, Record<string, number>>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    resultsFor(election.id).then(res => {
+      if (mounted) {
+        setResults(res);
+        setLoading(false);
+      }
+    });
+    return () => { mounted = false; };
+  }, [election.id, resultsFor]);
+
+  if (loading) return null;
+
+  const total = Object.values(results).reduce((sum, p) => sum + Object.values(p).reduce((a, b) => a + b, 0), 0);
+
+  return (
+    <div className="bg-white border border-border rounded-2xl p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="serif-display text-xl font-bold">{election.title}</h3>
+        <span className="text-xs text-charcoal/50">{total} ballots</span>
+      </div>
+      <div className="mt-4 space-y-5">
+        {election.positions.map((p: any) => {
+          const tallies = results[p.id] ?? {};
+          const positionTotal = Object.values(tallies).reduce((a, b) => a + b, 0);
+          return (
+            <div key={p.id}>
+              <div className="text-xs uppercase tracking-widest text-charcoal/50 mb-2">{p.title}</div>
+              <div className="space-y-2">
+                {p.candidates.map((c: any) => {
+                  const count = tallies[c.id] ?? 0;
+                  const pct = positionTotal ? Math.round((count / positionTotal) * 100) : 0;
+                  return (
+                    <div key={c.id}>
+                      <div className="flex justify-between text-sm">
+                        <span className="font-medium">{c.name}</span>
+                        <span className="text-charcoal/60">{count} · {pct}%</span>
+                      </div>
+                      <div className="mt-1 h-2 rounded-full bg-input-gray overflow-hidden">
+                        <div className="h-full bg-terracotta transition-all" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function UserManagement() {
+  const [users, setUsers] = useState<UserType[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchUsers = async () => {
+    try {
+      const data = await adminService.getUsers();
+      setUsers(data);
+    } catch (err) {
+      toast.error("Failed to load users");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const handleStatusChange = async (id: string, newStatus: string) => {
+    try {
+      await adminService.updateUserStatus(id, newStatus);
+      toast.success("Status updated");
+      fetchUsers();
+    } catch (err) {
+      toast.error("Update failed");
+    }
+  };
+
+  const handleRoleChange = async (id: string, newRole: string) => {
+    try {
+      await adminService.updateUserRole(id, newRole);
+      toast.success("Role updated");
+      fetchUsers();
+    } catch (err) {
+      toast.error("Update failed");
+    }
+  };
+
+  if (loading) return <div className="p-4 text-center text-charcoal/50">Loading users...</div>;
+
+  return (
+    <div className="bg-white border border-border rounded-2xl p-6 overflow-x-auto">
+      <h2 className="serif-display text-xl font-bold mb-4">User Management</h2>
+      <table className="w-full text-left text-sm whitespace-nowrap">
+        <thead>
+          <tr className="border-b border-border/50">
+            <th className="pb-3 font-semibold text-charcoal/70">Student ID</th>
+            <th className="pb-3 font-semibold text-charcoal/70">Name</th>
+            <th className="pb-3 font-semibold text-charcoal/70">Role</th>
+            <th className="pb-3 font-semibold text-charcoal/70">Status</th>
+            <th className="pb-3 font-semibold text-charcoal/70">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border/30">
+          {users.map(u => (
+            <tr key={u.id} className="hover:bg-black/[0.02]">
+              <td className="py-3 pr-4 font-mono text-charcoal">{u.studentId}</td>
+              <td className="py-3 pr-4">{u.name}</td>
+              <td className="py-3 pr-4">
+                <select 
+                  className="bg-input-gray border border-border/50 rounded p-1 text-xs"
+                  value={u.role}
+                  onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                >
+                  {["Super Admin", "Admin", "Election Manager", "Observer", "Voter", "student", "staff", "organization user"].map(r => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+              </td>
+              <td className="py-3 pr-4">
+                <select 
+                  className={`border border-border/50 rounded p-1 text-xs ${u.status === "Pending Approval" ? "bg-amber-100 text-amber-800" : u.status === "Active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+                  value={u.status}
+                  onChange={(e) => handleStatusChange(u.id, e.target.value)}
+                >
+                  <option value="Pending Approval">Pending</option>
+                  <option value="Active">Active</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+              </td>
+              <td className="py-3 pr-4 text-xs">
+                {u.status === "Pending Approval" && (
+                  <button onClick={() => handleStatusChange(u.id, "Active")} className="text-green-600 font-medium hover:underline mr-2">Approve</button>
+                )}
+                {u.status !== "Suspended" && (
+                  <button onClick={() => handleStatusChange(u.id, "Suspended")} className="text-red-600 font-medium hover:underline">Suspend</button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function AdminPage() {
-  const { elections, votes, addElection, resultsFor } = useElections();
+  const { elections, votes, addElection } = useElections();
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
 
@@ -92,46 +249,12 @@ function AdminPage() {
 
           <div className="lg:col-span-2 space-y-6">
             <h2 className="serif-display text-2xl font-bold">Aggregated, anonymised results</h2>
-            {elections.filter((e) => e.positions.length > 0).map((e) => {
-              const results = resultsFor(e.id);
-              const total = Object.values(results).reduce((sum, p) => sum + Object.values(p).reduce((a, b) => a + b, 0), 0);
-              return (
-                <div key={e.id} className="bg-white border border-border rounded-2xl p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="serif-display text-xl font-bold">{e.title}</h3>
-                    <span className="text-xs text-charcoal/50">{total} ballots</span>
-                  </div>
-                  <div className="mt-4 space-y-5">
-                    {e.positions.map((p) => {
-                      const tallies = results[p.id] ?? {};
-                      const positionTotal = Object.values(tallies).reduce((a, b) => a + b, 0);
-                      return (
-                        <div key={p.id}>
-                          <div className="text-xs uppercase tracking-widest text-charcoal/50 mb-2">{p.title}</div>
-                          <div className="space-y-2">
-                            {p.candidates.map((c) => {
-                              const count = tallies[c.id] ?? 0;
-                              const pct = positionTotal ? Math.round((count / positionTotal) * 100) : 0;
-                              return (
-                                <div key={c.id}>
-                                  <div className="flex justify-between text-sm">
-                                    <span className="font-medium">{c.name}</span>
-                                    <span className="text-charcoal/60">{count} · {pct}%</span>
-                                  </div>
-                                  <div className="mt-1 h-2 rounded-full bg-input-gray overflow-hidden">
-                                    <div className="h-full bg-terracotta transition-all" style={{ width: `${pct}%` }} />
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+            {elections.filter((e) => e.positions.length > 0).map((e) => (
+              <ElectionResultCard key={e.id} election={e} />
+            ))}
+            <div className="mt-8">
+              <UserManagement />
+            </div>
           </div>
         </div>
       </section>

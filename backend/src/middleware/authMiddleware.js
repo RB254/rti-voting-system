@@ -9,22 +9,30 @@ const protect = async (req, res, next) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       req.user = await User.findById(decoded.id).select("-passwordHash");
       if (!req.user) {
-        return res.status(401).json({ message: "User not found" });
+        res.status(401);
+        throw new Error("User not found");
+      }
+      if (req.user.status === "Suspended") {
+        res.status(403);
+        throw new Error("Your account has been suspended.");
       }
       next();
     } catch (error) {
-      res.status(401).json({ message: "Not authorized, token failed" });
+      res.status(401);
+      next(new Error("Not authorized, token failed"));
     }
   } else {
-    res.status(401).json({ message: "Not authorized, no token" });
+    res.status(401);
+    next(new Error("Not authorized, no token"));
   }
 };
 
 const admin = (req, res, next) => {
-  if (req.user && req.user.role === "admin") {
+  if (req.user && ["admin", "Admin", "Super Admin", "Election Manager"].includes(req.user.role)) {
     next();
   } else {
-    res.status(403).json({ message: "Not authorized as an admin" });
+    res.status(403);
+    next(new Error("Not authorized as an admin"));
   }
 };
 

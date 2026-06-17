@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const { errorHandler } = require("./middleware/errorMiddleware");
+const { errorHandler, notFound } = require("./middleware/errorMiddleware");
 
 const authRoutes = require("./routes/authRoutes");
 const electionRoutes = require("./routes/electionRoutes");
@@ -26,6 +26,7 @@ app.get("/", (req, res) => {
   res.send("API is running...");
 });
 
+app.use(notFound);
 app.use(errorHandler);
 
 module.exports = app;

@@ -42,12 +42,17 @@ function HomePage() {
                 
                 <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                   <Link to="/login" className="w-full sm:w-auto">
-                    <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg bg-maroon hover:bg-maroon-deep text-white rounded-full transition-transform hover:scale-105 shadow-xl shadow-maroon/20">
-                      Log In to Vote
+                    <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full transition-all duration-200 hover:scale-105 shadow-xl shadow-maroon/20 hover:shadow-2xl hover:shadow-maroon/30 bg-maroon text-white hover:bg-maroon-deep border-2 border-transparent">
+                      Log In
+                    </Button>
+                  </Link>
+                  <Link to="/signup" className="w-full sm:w-auto">
+                    <Button size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-maroon/30 border-2 border-maroon/30 text-charcoal hover:bg-maroon hover:border-maroon hover:text-white bg-transparent">
+                      Register to Vote
                     </Button>
                   </Link>
                   <Link to="/login" className="w-full sm:w-auto">
-                    <Button size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-lg border-maroon/20 text-charcoal hover:bg-maroon/5 rounded-full transition-colors">
+                    <Button size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-maroon/30 border-2 border-maroon/30 text-charcoal hover:bg-maroon hover:border-maroon hover:text-white bg-transparent">
                       View Results
                     </Button>
                   </Link>

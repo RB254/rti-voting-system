@@ -24,8 +24,13 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ["student", "admin"],
+    enum: ["Super Admin", "Admin", "Election Manager", "Observer", "Voter", "student", "staff", "organization user"],
     default: "student",
+  },
+  status: {
+    type: String,
+    enum: ["Pending Approval", "Active", "Suspended"],
+    default: "Pending Approval",
   },
   hasVotedIn: [{
     type: String,

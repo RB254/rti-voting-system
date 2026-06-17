@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { authService } from "../services/authService";
 
-export type Role = "student" | "admin";
+export type Role = "Super Admin" | "Admin" | "Election Manager" | "Observer" | "Voter" | "student" | "staff" | "organization user";
 
 export interface User {
   id: string;
@@ -9,6 +9,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  status: "Pending Approval" | "Active" | "Suspended";
   hasVotedIn: string[];
 }
 

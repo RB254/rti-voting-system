@@ -8,13 +8,60 @@ const generateToken = (id) => {
   });
 };
 
-const loginUser = async (req, res) => {
+const registerUser = async (req, res, next) => {
+  try {
+    const { studentId, name, email, password, role } = req.body;
+
+    const userExists = await User.findOne({ $or: [{ studentId }, { email }] });
+    if (userExists) {
+      res.status(400);
+      throw new Error("User with that Student ID or Email already exists");
+    }
+
+    const assignedRole = ["student", "staff", "organization user"].includes(role) ? role : "student";
+
+    const user = await User.create({
+      studentId,
+      name,
+      email,
+      passwordHash: password,
+      role: assignedRole,
+      status: "Pending Approval"
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Registration successful. Please wait for administrator approval.",
+      data: {
+        id: user._id.toString(),
+        studentId: user.studentId,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const loginUser = async (req, res, next) => {
   try {
     const { studentId, password } = req.body;
     const user = await User.findOne({ studentId });
 
     if (user && (await user.matchPassword(password))) {
-      if (user.role === "admin") {
+      if (user.status === "Pending Approval") {
+        res.status(403);
+        throw new Error("Your account is awaiting administrator approval.");
+      }
+      if (user.status === "Suspended") {
+        res.status(403);
+        throw new Error("Your account has been suspended.");
+      }
+
+      if (["Super Admin", "Admin"].includes(user.role)) {
         await AuditLog.create({
           actor: user._id,
           action: "Admin Login",
@@ -22,46 +69,57 @@ const loginUser = async (req, res) => {
         });
       }
       res.json({
-        token: generateToken(user._id),
-        user: {
+        success: true,
+        message: "Login successful",
+        data: {
+          token: generateToken(user._id),
+          user: {
+            id: user._id.toString(),
+            studentId: user.studentId,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            status: user.status,
+            hasVotedIn: user.hasVotedIn,
+          }
+        }
+      });
+    } else {
+      res.status(401);
+      throw new Error("Invalid student ID or password");
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getProfile = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (user) {
+      res.json({
+        success: true,
+        data: {
           id: user._id.toString(),
           studentId: user.studentId,
           name: user.name,
           email: user.email,
           role: user.role,
+          status: user.status,
           hasVotedIn: user.hasVotedIn,
         }
       });
     } else {
-      res.status(401).json({ message: "Invalid student ID or password" });
+      res.status(404);
+      throw new Error("User not found");
     }
   } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-const getProfile = async (req, res) => {
-  try {
-    const user = await User.findById(req.user._id);
-    if (user) {
-      res.json({
-        id: user._id.toString(),
-        studentId: user.studentId,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        hasVotedIn: user.hasVotedIn,
-      });
-    } else {
-      res.status(404).json({ message: "User not found" });
-    }
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 };
 
 const logoutUser = (req, res) => {
-  res.json({ message: "Logged out successfully" });
+  res.json({ success: true, message: "Logged out successfully" });
 };
 
-module.exports = { loginUser, getProfile, logoutUser };
+module.exports = { registerUser, loginUser, getProfile, logoutUser };
