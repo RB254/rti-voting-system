@@ -29,8 +29,17 @@ const userSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["Pending Approval", "Active", "Suspended"],
+    enum: ["Pending Approval", "Active", "Suspended", "Blocked"],
     default: "Pending Approval",
+  },
+  gender: {
+    type: String,
+    enum: ["Male", "Female", "Other"],
+    default: "Male",
+  },
+  organization: {
+    type: String,
+    default: "",
   },
   hasVotedIn: [{
     type: String,

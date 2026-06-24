@@ -19,12 +19,13 @@ const electionSchema = new mongoose.Schema({
   description: { type: String, required: true },
   status: {
     type: String,
-    enum: ["upcoming", "active", "completed", "archived"],
+    enum: ["upcoming", "active", "completed", "results pending", "results published", "archived"],
     default: "upcoming",
   },
   opensAt: { type: String, required: true },
   closesAt: { type: String, required: true },
   positions: [positionSchema],
+  organization: { type: String, default: "" },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }
 }, { timestamps: true });
 

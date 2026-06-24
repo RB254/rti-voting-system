@@ -14,17 +14,17 @@ export function Footer() {
         <div>
           <div className="text-xs uppercase tracking-widest text-amber-gold mb-3">Platform</div>
           <ul className="space-y-2 text-sm">
-            <li>Help Center</li>
-            <li>Campus News</li>
-            <li>Privacy</li>
+            <li><a href="#" className="hover:text-amber-gold transition-colors">Help Center</a></li>
+            <li><a href="https://www.rti.ac.ke/index.php/news-events" target="_blank" rel="noopener noreferrer" className="hover:text-amber-gold transition-colors">Campus News</a></li>
+            <li><a href="#" className="hover:text-amber-gold transition-colors">Privacy Policy</a></li>
           </ul>
         </div>
         <div>
           <div className="text-xs uppercase tracking-widest text-amber-gold mb-3">Institute</div>
           <ul className="space-y-2 text-sm">
-            <li>RTI.ac.ke</li>
-            <li>Accessibility</li>
-            <li>Contact returning officer</li>
+            <li><a href="https://www.rti.ac.ke/" target="_blank" rel="noopener noreferrer" className="hover:text-amber-gold transition-colors">RTI.ac.ke</a></li>
+            <li><a href="#" className="hover:text-amber-gold transition-colors">Accessibility</a></li>
+            <li><a href="mailto:elections@rti.ac.ke" className="hover:text-amber-gold transition-colors">Contact returning officer</a></li>
           </ul>
         </div>
       </div>

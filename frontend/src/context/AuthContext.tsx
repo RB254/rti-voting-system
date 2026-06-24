@@ -1,7 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { authService } from "../services/authService";
 
-export type Role = "Super Admin" | "Admin" | "Election Manager" | "Observer" | "Voter" | "student" | "staff" | "organization user";
+export type Role =
+  | "Super Admin"
+  | "Admin"
+  | "Election Manager"
+  | "Observer"
+  | "Voter"
+  | "student"
+  | "staff"
+  | "organization user";
 
 export interface User {
   id: string;
@@ -9,17 +17,27 @@ export interface User {
   name: string;
   email: string;
   role: Role;
-  status: "Pending Approval" | "Active" | "Suspended";
+  status: "Pending Approval" | "Active" | "Suspended" | "Blocked";
+  gender?: "Male" | "Female" | "Other";
+  organization?: string;
   hasVotedIn: string[];
+  createdAt?: string;
 }
+
+// Helper to check if a role has admin privileges
+export const isAdminRole = (role?: Role | string | null): boolean => {
+  if (!role) return false;
+  const normalized = role.toLowerCase().replace(/\s+/g, "-");
+  return ["super-admin", "admin", "election-manager"].includes(normalized);
+};
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (studentId: string, password: string) => Promise<User>;
-  loginAsAdmin: () => Promise<User>;
   logout: () => void;
   markVoted: (electionId: string) => void;
+  updateUser: (updates: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -30,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const initAuth = async () => {
-      const token = localStorage.getItem("jwt_token");
+      const token = localStorage.getItem("jwt_token") || localStorage.getItem("token");
       if (token) {
         try {
           const profile = await authService.getProfile();
@@ -38,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (err) {
           console.error("Failed to restore session", err);
           localStorage.removeItem("jwt_token");
+          localStorage.removeItem("token");
         }
       }
       setLoading(false);
@@ -51,14 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return profile;
   };
 
-  const loginAsAdmin = async () => {
-    const profile = await authService.login("ADMIN", "admin");
-    setUser(profile);
-    return profile;
-  };
-
   const logout = async () => {
-    await authService.logout();
+    try {
+      await authService.logout();
+    } catch (_) {}
     setUser(null);
   };
 
@@ -68,8 +83,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser({ ...user, hasVotedIn: [...user.hasVotedIn, electionId] });
   };
 
+  const updateUser = (updates: Partial<User>) => {
+    if (!user) return;
+    setUser({ ...user, ...updates });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginAsAdmin, logout, markVoted }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, markVoted, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -16,7 +16,7 @@ export interface Position {
   candidates: Candidate[];
 }
 
-export type ElectionStatus = "upcoming" | "active" | "completed";
+export type ElectionStatus = "upcoming" | "active" | "completed" | "archived";
 
 export interface Election {
   id: string;
@@ -26,6 +26,8 @@ export interface Election {
   opensAt: string;
   closesAt: string;
   positions: Position[];
+  createdBy?: string;
+  createdAt?: string;
 }
 
 export interface VoteRecord {
@@ -48,6 +50,8 @@ interface ElectionContextValue {
   addElection: (e: Omit<Election, "id" | "status">) => Promise<void>;
   resultsFor: (electionId: string) => Promise<Record<string, Record<string, number>>>;
   refreshElections: () => Promise<void>;
+  updateElectionInState: (election: Election) => void;
+  removeElectionFromState: (id: string) => void;
 }
 
 const ElectionContext = createContext<ElectionContextValue | null>(null);
@@ -59,8 +63,8 @@ export function ElectionProvider({ children }: { children: ReactNode }) {
 
   const refreshElections = async () => {
     try {
-      const activeElections = await electionService.getAllElections();
-      setElections(activeElections);
+      const allElections = await electionService.getAllElections();
+      setElections(allElections);
     } catch (err) {
       console.error("Failed to fetch elections", err);
     }
@@ -89,8 +93,28 @@ export function ElectionProvider({ children }: { children: ReactNode }) {
     return await voteService.getResults(electionId);
   };
 
+  const updateElectionInState = (election: Election) => {
+    setElections((prev) => prev.map((e) => (e.id === election.id ? election : e)));
+  };
+
+  const removeElectionFromState = (id: string) => {
+    setElections((prev) => prev.filter((e) => e.id !== id));
+  };
+
   return (
-    <ElectionContext.Provider value={{ elections, votes, loading, castBallot, addElection, resultsFor, refreshElections }}>
+    <ElectionContext.Provider
+      value={{
+        elections,
+        votes,
+        loading,
+        castBallot,
+        addElection,
+        resultsFor,
+        refreshElections,
+        updateElectionInState,
+        removeElectionFromState,
+      }}
+    >
       {children}
     </ElectionContext.Provider>
   );

@@ -16,6 +16,10 @@ const protect = async (req, res, next) => {
         res.status(403);
         throw new Error("Your account has been suspended.");
       }
+      if (req.user.status === "Blocked") {
+        res.status(403);
+        throw new Error("Your account has been blocked.");
+      }
       next();
     } catch (error) {
       res.status(401);
@@ -28,12 +32,14 @@ const protect = async (req, res, next) => {
 };
 
 const admin = (req, res, next) => {
-  if (req.user && ["admin", "Admin", "Super Admin", "Election Manager"].includes(req.user.role)) {
-    next();
-  } else {
-    res.status(403);
-    next(new Error("Not authorized as an admin"));
+  if (req.user && req.user.role) {
+    const normalizedRole = req.user.role.toLowerCase().replace(/\s+/g, "-");
+    if (["super-admin", "admin", "election-manager"].includes(normalizedRole)) {
+      return next();
+    }
   }
+  res.status(403);
+  next(new Error("Not authorized as an admin"));
 };
 
 module.exports = { protect, admin };

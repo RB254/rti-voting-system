@@ -1,0 +1,768 @@
+{
+  "users": [
+    {
+      "_id": "usr_admin",
+      "id": "usr_admin",
+      "studentId": "ADMIN",
+      "name": "Super Admin",
+      "email": "admin@rti.ac.ke",
+      "passwordHash": "$2b$10$zk6vzaYAsh6Els1iVjJVhOidSLf7a8lqH0naeSIWS3uF6WqIeUBz.",
+      "role": "Super Admin",
+      "status": "Active",
+      "hasVotedIn": [],
+      "createdAt": "2026-06-18T05:39:45.231Z",
+      "updatedAt": "2026-06-18T05:39:45.231Z"
+    },
+    {
+      "_id": "usr_rti_admin",
+      "id": "usr_rti_admin",
+      "studentId": "RTI/22/01076",
+      "name": "RTI Administrator",
+      "email": "rti.admin@rti.ac.ke",
+      "passwordHash": "$2b$10$5N27/DDnxJvv0sm9FCNH7uriT6wUmzkUevI2Ib76vOCM4MoANvd5O",
+      "role": "Super Admin",
+      "status": "Active",
+      "hasVotedIn": [
+        "el_sports_2026"
+      ],
+      "createdAt": "2026-06-18T05:39:45.535Z",
+      "updatedAt": "2026-06-18T05:39:45.535Z"
+    },
+    {
+      "_id": "mock_1781771335840_9b2hy0c25",
+      "createdAt": "2026-06-18T08:28:55.840Z",
+      "updatedAt": "2026-06-18T08:28:55.840Z",
+      "studentId": "RTI/22/01077",
+      "name": "Rabuku",
+      "email": "bowambura123@gmail.com",
+      "passwordHash": "$2b$10$nzWESSm.tryy/Xt505rUQu9DgbtixQa6ChPEDG25vtGdQThAJt9Ji",
+      "role": "student",
+      "status": "Active",
+      "id": "mock_1781771335840_9b2hy0c25",
+      "hasVotedIn": [
+        "el_sports_2026"
+      ]
+    },
+    {
+      "_id": "mock_1781772450290_jfb5mptp9",
+      "createdAt": "2026-06-18T08:47:30.290Z",
+      "updatedAt": "2026-06-18T08:47:30.290Z",
+      "studentId": "RTI/23/00407",
+      "name": "KIBET FAVOURINE JEMTAI",
+      "email": "favourinejemtai@gmail.com",
+      "passwordHash": "$2b$10$5qBkfCoSMqN7.zG2GdlYlu6tb5hEx.O9/CDTUtEtocf4VPTTBu936",
+      "role": "student",
+      "status": "Active",
+      "id": "mock_1781772450290_jfb5mptp9",
+      "hasVotedIn": [
+        "el_sports_2026"
+      ]
+    },
+    {
+      "_id": "mock_1781846094369_54w5tkfn8",
+      "createdAt": "2026-06-19T05:14:54.369Z",
+      "updatedAt": "2026-06-19T05:14:54.369Z",
+      "studentId": "RTI/22/01078",
+      "name": "WAMBURA",
+      "email": "playboilui39@gmail.com",
+      "passwordHash": "$2b$10$wSPQwyppLW6A3fGUMoZe6eqVJn/gxp.dGi2fKnKTh2SMTHS6aLV7W",
+      "role": "student",
+      "status": "Active",
+      "id": "mock_1781846094369_54w5tkfn8",
+      "hasVotedIn": [
+        "el_sports_2026"
+      ]
+    }
+  ],
+  "elections": [
+    {
+      "_id": "el_guild_pres_2026",
+      "id": "el_guild_pres_2026",
+      "title": "RTI Guild Presidential Election 2026",
+      "description": "The annual general election of the RTI Student Guild Executive Council.",
+      "status": "completed",
+      "opensAt": "2026-06-16T05:39:45.536Z",
+      "closesAt": "2026-06-17T05:39:45.536Z",
+      "positions": [
+        {
+          "id": "pos_pres",
+          "title": "Guild President",
+          "candidates": [
+            {
+              "id": "cand_brian",
+              "name": "Brian Kiprotich",
+              "course": "Railway Operations",
+              "manifesto": "Better service, transparent leadership"
+            },
+            {
+              "id": "cand_faith",
+              "name": "Faith Wanjiru",
+              "course": "Transport Engineering",
+              "manifesto": "Green campus, innovation, empowerment"
+            },
+            {
+              "id": "cand_mohamed",
+              "name": "Mohamed Hassan",
+              "course": "Signalling Department",
+              "manifesto": "Unity, equality, academic excellence"
+            }
+          ]
+        }
+      ],
+      "createdBy": "usr_rti_admin",
+      "createdAt": "2026-06-16T05:39:45.536Z",
+      "updatedAt": "2026-06-17T05:39:45.536Z"
+    },
+    {
+      "_id": "el_sports_2026",
+      "id": "el_sports_2026",
+      "title": "RTI Sports Captain Elections 2026",
+      "description": "Vote for your next campus sports captain to direct athletic activities.",
+      "status": "active",
+      "opensAt": "2026-06-17T05:39:45.538Z",
+      "closesAt": "2026-06-21T05:39:45.538Z",
+      "positions": [
+        {
+          "id": "pos_sports",
+          "title": "Sports Captain",
+          "candidates": [
+            {
+              "id": "cand_dennis",
+              "name": "Dennis Oliech",
+              "course": "Mechanical Engineering",
+              "manifesto": "Supporting athletics and indoor sports"
+            },
+            {
+              "id": "cand_victor",
+              "name": "Victor Wanyama",
+              "course": "Electrical Engineering",
+              "manifesto": "Expanding soccer facilities and inter-campus games"
+            }
+          ]
+        }
+      ],
+      "createdBy": "usr_rti_admin",
+      "createdAt": "2026-06-17T05:39:45.538Z",
+      "updatedAt": "2026-06-19T05:23:18.835Z"
+    },
+    {
+      "_id": "mock_1781845868644_z7emv2vil",
+      "createdAt": "2026-06-19T05:11:08.644Z",
+      "updatedAt": "2026-06-24T00:44:19.753Z",
+      "id": "el_1781845868644",
+      "title": "Academic Council",
+      "description": "Head of academics",
+      "status": "upcoming",
+      "opensAt": "2026-06-19T08:10",
+      "closesAt": "2026-06-20T08:10",
+      "positions": [],
+      "createdBy": "usr_rti_admin"
+    }
+  ],
+  "votes": [
+    {
+      "_id": "mock_1781771499586_1uv85xhoj",
+      "createdAt": "2026-06-18T08:31:39.586Z",
+      "updatedAt": "2026-06-18T08:31:39.586Z",
+      "electionId": "el_sports_2026",
+      "positionId": "pos_sports",
+      "candidateId": "cand_victor"
+    },
+    {
+      "_id": "mock_1781771699949_q3th66bhp",
+      "createdAt": "2026-06-18T08:34:59.949Z",
+      "updatedAt": "2026-06-18T08:34:59.949Z",
+      "electionId": "el_sports_2026",
+      "positionId": "pos_sports",
+      "candidateId": "cand_victor"
+    },
+    {
+      "_id": "mock_1781772515650_oalge0ed7",
+      "createdAt": "2026-06-18T08:48:35.650Z",
+      "updatedAt": "2026-06-18T08:48:35.650Z",
+      "electionId": "el_sports_2026",
+      "positionId": "pos_sports",
+      "candidateId": "cand_dennis"
+    },
+    {
+      "_id": "mock_1781846169227_gc0xaygli",
+      "createdAt": "2026-06-19T05:16:09.227Z",
+      "updatedAt": "2026-06-19T05:16:09.227Z",
+      "electionId": "el_sports_2026",
+      "positionId": "pos_sports",
+      "candidateId": "cand_dennis"
+    }
+  ],
+  "auditlogs": [
+    {
+      "_id": "mock_1781761507736_7hwnvwg0x",
+      "createdAt": "2026-06-18T05:45:07.736Z",
+      "updatedAt": "2026-06-18T05:45:07.736Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-US) WindowsPowerShell/5.1.26100.8655"
+      }
+    },
+    {
+      "_id": "mock_1781761821803_vada66jns",
+      "createdAt": "2026-06-18T05:50:21.803Z",
+      "updatedAt": "2026-06-18T05:50:21.803Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781768064126_b0zmmbrvj",
+      "createdAt": "2026-06-18T07:34:24.127Z",
+      "updatedAt": "2026-06-18T07:34:24.127Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781771335902_6a0ztefxj",
+      "createdAt": "2026-06-18T08:28:55.902Z",
+      "updatedAt": "2026-06-18T08:28:55.902Z",
+      "actor": "mock_1781771335840_9b2hy0c25",
+      "action": "User Registered",
+      "metadata": {
+        "studentId": "RTI/22/01077",
+        "name": "Rabuku",
+        "email": "bowambura123@gmail.com"
+      }
+    },
+    {
+      "_id": "mock_1781771473106_8ihkv7azb",
+      "createdAt": "2026-06-18T08:31:13.106Z",
+      "updatedAt": "2026-06-18T08:31:13.106Z",
+      "actor": "mock_1781771335840_9b2hy0c25",
+      "action": "User Login",
+      "metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "mock_1781771499588_o53nplbt9",
+      "createdAt": "2026-06-18T08:31:39.588Z",
+      "updatedAt": "2026-06-18T08:31:39.588Z",
+      "actor": "mock_1781771335840_9b2hy0c25",
+      "action": "Vote Cast",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "electionTitle": "RTI Sports Captain Elections 2026",
+        "positionsVoted": 1
+      }
+    },
+    {
+      "_id": "mock_1781771564959_42ld0wv2x",
+      "createdAt": "2026-06-18T08:32:44.959Z",
+      "updatedAt": "2026-06-18T08:32:44.959Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781771699951_fhoj4yitp",
+      "createdAt": "2026-06-18T08:34:59.951Z",
+      "updatedAt": "2026-06-18T08:34:59.951Z",
+      "actor": "usr_rti_admin",
+      "action": "Vote Cast",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "electionTitle": "RTI Sports Captain Elections 2026",
+        "positionsVoted": 1
+      }
+    },
+    {
+      "_id": "mock_1781771740269_kkx0o9tw5",
+      "createdAt": "2026-06-18T08:35:40.269Z",
+      "updatedAt": "2026-06-18T08:35:40.269Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to completed",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "status": "completed"
+      }
+    },
+    {
+      "_id": "mock_1781772209074_8r33q01n5",
+      "createdAt": "2026-06-18T08:43:29.074Z",
+      "updatedAt": "2026-06-18T08:43:29.074Z",
+      "actor": "mock_1781771335840_9b2hy0c25",
+      "action": "User Login",
+      "metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "mock_1781772450375_6sp5l42br",
+      "createdAt": "2026-06-18T08:47:30.375Z",
+      "updatedAt": "2026-06-18T08:47:30.375Z",
+      "actor": "mock_1781772450290_jfb5mptp9",
+      "action": "User Registered",
+      "metadata": {
+        "studentId": "RTI/23/00407",
+        "name": "KIBET FAVOURINE JEMTAI",
+        "email": "favourinejemtai@gmail.com"
+      }
+    },
+    {
+      "_id": "mock_1781772474732_aiywqlhrv",
+      "createdAt": "2026-06-18T08:47:54.732Z",
+      "updatedAt": "2026-06-18T08:47:54.732Z",
+      "actor": "mock_1781772450290_jfb5mptp9",
+      "action": "User Login",
+      "metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "mock_1781772515651_fd9tfyhrs",
+      "createdAt": "2026-06-18T08:48:35.651Z",
+      "updatedAt": "2026-06-18T08:48:35.651Z",
+      "actor": "mock_1781772450290_jfb5mptp9",
+      "action": "Vote Cast",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "electionTitle": "RTI Sports Captain Elections 2026",
+        "positionsVoted": 1
+      }
+    },
+    {
+      "_id": "mock_1781773081122_57vy0ogmn",
+      "createdAt": "2026-06-18T08:58:01.123Z",
+      "updatedAt": "2026-06-18T08:58:01.123Z",
+      "actor": "usr_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781773575252_c0c2za6om",
+      "createdAt": "2026-06-18T09:06:15.252Z",
+      "updatedAt": "2026-06-18T09:06:15.252Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781773585570_qzdig6226",
+      "createdAt": "2026-06-18T09:06:25.570Z",
+      "updatedAt": "2026-06-18T09:06:25.570Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to completed",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "status": "completed"
+      }
+    },
+    {
+      "_id": "mock_1781773654692_eglw3i1ve",
+      "createdAt": "2026-06-18T09:07:34.692Z",
+      "updatedAt": "2026-06-18T09:07:34.692Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781843993708_yvue5g5kc",
+      "createdAt": "2026-06-19T04:39:53.708Z",
+      "updatedAt": "2026-06-19T04:39:53.708Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781844005052_jvslqppdc",
+      "createdAt": "2026-06-19T04:40:05.052Z",
+      "updatedAt": "2026-06-19T04:40:05.052Z",
+      "actor": "usr_rti_admin",
+      "action": "Generate Election Report",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "title": "RTI Sports Captain Elections 2026"
+      }
+    },
+    {
+      "_id": "mock_1781844998453_m8e14wr0j",
+      "createdAt": "2026-06-19T04:56:38.453Z",
+      "updatedAt": "2026-06-19T04:56:38.453Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781845765153_6opmaw9ji",
+      "createdAt": "2026-06-19T05:09:25.153Z",
+      "updatedAt": "2026-06-19T05:09:25.153Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781845868644_095zkbg4v",
+      "createdAt": "2026-06-19T05:11:08.644Z",
+      "updatedAt": "2026-06-19T05:11:08.644Z",
+      "actor": "usr_rti_admin",
+      "action": "Create Election",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "title": "Academic Council"
+      }
+    },
+    {
+      "_id": "mock_1781845875989_andkqb6gq",
+      "createdAt": "2026-06-19T05:11:15.989Z",
+      "updatedAt": "2026-06-19T05:11:15.989Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781845910650_jr81rqh0v",
+      "createdAt": "2026-06-19T05:11:50.650Z",
+      "updatedAt": "2026-06-19T05:11:50.650Z",
+      "actor": "usr_rti_admin",
+      "action": "Generate Users Report",
+      "metadata": {
+        "totalUsers": 4
+      }
+    },
+    {
+      "_id": "mock_1781846000122_dpppltbj5",
+      "createdAt": "2026-06-19T05:13:20.122Z",
+      "updatedAt": "2026-06-19T05:13:20.122Z",
+      "actor": "mock_1781771335840_9b2hy0c25",
+      "action": "User Login",
+      "metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "mock_1781846094432_xkb2jusss",
+      "createdAt": "2026-06-19T05:14:54.432Z",
+      "updatedAt": "2026-06-19T05:14:54.432Z",
+      "actor": "mock_1781846094369_54w5tkfn8",
+      "action": "User Registered",
+      "metadata": {
+        "studentId": "RTI/22/01078",
+        "name": "WAMBURA",
+        "email": "playboilui39@gmail.com"
+      }
+    },
+    {
+      "_id": "mock_1781846127775_33682v09g",
+      "createdAt": "2026-06-19T05:15:27.775Z",
+      "updatedAt": "2026-06-19T05:15:27.775Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781846155814_qdl3vyr24",
+      "createdAt": "2026-06-19T05:15:55.814Z",
+      "updatedAt": "2026-06-19T05:15:55.814Z",
+      "actor": "mock_1781846094369_54w5tkfn8",
+      "action": "User Login",
+      "metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "mock_1781846169227_cl26khxdw",
+      "createdAt": "2026-06-19T05:16:09.227Z",
+      "updatedAt": "2026-06-19T05:16:09.227Z",
+      "actor": "mock_1781846094369_54w5tkfn8",
+      "action": "Vote Cast",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "electionTitle": "RTI Sports Captain Elections 2026",
+        "positionsVoted": 1
+      }
+    },
+    {
+      "_id": "mock_1781846403414_by16hi2za",
+      "createdAt": "2026-06-19T05:20:03.414Z",
+      "updatedAt": "2026-06-19T05:20:03.414Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1781846412087_570llll3q",
+      "createdAt": "2026-06-19T05:20:12.087Z",
+      "updatedAt": "2026-06-19T05:20:12.087Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846412240_cs568l9b8",
+      "createdAt": "2026-06-19T05:20:12.240Z",
+      "updatedAt": "2026-06-19T05:20:12.240Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846412401_ay50rjvys",
+      "createdAt": "2026-06-19T05:20:12.401Z",
+      "updatedAt": "2026-06-19T05:20:12.401Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846412586_6lw8l0jlp",
+      "createdAt": "2026-06-19T05:20:12.586Z",
+      "updatedAt": "2026-06-19T05:20:12.586Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846590332_hxqe3x0vm",
+      "createdAt": "2026-06-19T05:23:10.332Z",
+      "updatedAt": "2026-06-19T05:23:10.332Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846592881_ca7dsdy99",
+      "createdAt": "2026-06-19T05:23:12.881Z",
+      "updatedAt": "2026-06-19T05:23:12.881Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846593234_vhww9m5hh",
+      "createdAt": "2026-06-19T05:23:13.234Z",
+      "updatedAt": "2026-06-19T05:23:13.234Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846593411_94d3xou9x",
+      "createdAt": "2026-06-19T05:23:13.411Z",
+      "updatedAt": "2026-06-19T05:23:13.411Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846593586_wei8erwq1",
+      "createdAt": "2026-06-19T05:23:13.586Z",
+      "updatedAt": "2026-06-19T05:23:13.586Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846593729_nr4vzjsfy",
+      "createdAt": "2026-06-19T05:23:13.729Z",
+      "updatedAt": "2026-06-19T05:23:13.729Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846593858_dfh7xdsab",
+      "createdAt": "2026-06-19T05:23:13.858Z",
+      "updatedAt": "2026-06-19T05:23:13.858Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846594101_o6e3y5rp8",
+      "createdAt": "2026-06-19T05:23:14.101Z",
+      "updatedAt": "2026-06-19T05:23:14.101Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1781846597816_d57m1e5x4",
+      "createdAt": "2026-06-19T05:23:17.816Z",
+      "updatedAt": "2026-06-19T05:23:17.816Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to completed",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "status": "completed"
+      }
+    },
+    {
+      "_id": "mock_1781846598836_vv0eu1ydi",
+      "createdAt": "2026-06-19T05:23:18.836Z",
+      "updatedAt": "2026-06-19T05:23:18.836Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to completed",
+      "metadata": {
+        "electionId": "el_sports_2026",
+        "status": "completed"
+      }
+    },
+    {
+      "_id": "mock_1782261826815_7ajohqg05",
+      "createdAt": "2026-06-24T00:43:46.816Z",
+      "updatedAt": "2026-06-24T00:43:46.816Z",
+      "actor": "usr_rti_admin",
+      "action": "Admin Login",
+      "metadata": {
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "_id": "mock_1782261841097_e5pbfcmzi",
+      "createdAt": "2026-06-24T00:44:01.097Z",
+      "updatedAt": "2026-06-24T00:44:01.097Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1782261845914_qhwxqxpcz",
+      "createdAt": "2026-06-24T00:44:05.914Z",
+      "updatedAt": "2026-06-24T00:44:05.914Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1782261846862_6owo4ueyk",
+      "createdAt": "2026-06-24T00:44:06.862Z",
+      "updatedAt": "2026-06-24T00:44:06.862Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1782261859754_t7uu787ce",
+      "createdAt": "2026-06-24T00:44:19.754Z",
+      "updatedAt": "2026-06-24T00:44:19.754Z",
+      "actor": "usr_rti_admin",
+      "action": "Election Status Changed to active",
+      "metadata": {
+        "electionId": "el_1781845868644",
+        "status": "active"
+      }
+    },
+    {
+      "_id": "mock_1782261964407_ez95cnl60",
+      "createdAt": "2026-06-24T00:46:04.407Z",
+      "updatedAt": "2026-06-24T00:46:04.407Z",
+      "actor": "usr_rti_admin",
+      "action": "Generate Users Report",
+      "metadata": {
+        "totalUsers": 5
+      }
+    },
+    {
+      "_id": "mock_1782261989826_b234a1cj8",
+      "createdAt": "2026-06-24T00:46:29.826Z",
+      "updatedAt": "2026-06-24T00:46:29.826Z",
+      "actor": "usr_rti_admin",
+      "action": "Generate Users Report",
+      "metadata": {
+        "totalUsers": 5
+      }
+    },
+    {
+      "_id": "mock_1782262054021_56lnymolz",
+      "createdAt": "2026-06-24T00:47:34.021Z",
+      "updatedAt": "2026-06-24T00:47:34.021Z",
+      "actor": "usr_rti_admin",
+      "action": "Generate Users Report",
+      "metadata": {
+        "totalUsers": 5
+      }
+    }
+  ]
+}

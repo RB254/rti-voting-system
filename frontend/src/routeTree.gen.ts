@@ -14,7 +14,15 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as VoteElectionIdRouteImport } from './routes/vote.$electionId'
+import { Route as ResultsElectionIdRouteImport } from './routes/results.$electionId'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminElectionsRouteImport } from './routes/admin.elections'
+import { Route as AdminAuditLogsRouteImport } from './routes/admin.audit-logs'
+import { Route as AdminElectionsIdRouteImport } from './routes/admin.elections.$id'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -41,36 +49,99 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const VoteElectionIdRoute = VoteElectionIdRouteImport.update({
   id: '/vote/$electionId',
   path: '/vote/$electionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResultsElectionIdRoute = ResultsElectionIdRouteImport.update({
+  id: '/results/$electionId',
+  path: '/results/$electionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminElectionsRoute = AdminElectionsRouteImport.update({
+  id: '/elections',
+  path: '/elections',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminElectionsIdRoute = AdminElectionsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminElectionsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/elections': typeof AdminElectionsRouteWithChildren
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/results/$electionId': typeof ResultsElectionIdRoute
   '/vote/$electionId': typeof VoteElectionIdRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/elections/$id': typeof AdminElectionsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/elections': typeof AdminElectionsRouteWithChildren
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/results/$electionId': typeof ResultsElectionIdRoute
   '/vote/$electionId': typeof VoteElectionIdRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/elections/$id': typeof AdminElectionsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/elections': typeof AdminElectionsRouteWithChildren
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/results/$electionId': typeof ResultsElectionIdRoute
   '/vote/$electionId': typeof VoteElectionIdRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/elections/$id': typeof AdminElectionsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -80,9 +151,30 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/signup'
+    | '/admin/audit-logs'
+    | '/admin/elections'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/results/$electionId'
     | '/vote/$electionId'
+    | '/admin/'
+    | '/admin/elections/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/dashboard' | '/login' | '/signup' | '/vote/$electionId'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/signup'
+    | '/admin/audit-logs'
+    | '/admin/elections'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/results/$electionId'
+    | '/vote/$electionId'
+    | '/admin'
+    | '/admin/elections/$id'
   id:
     | '__root__'
     | '/'
@@ -90,15 +182,24 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/signup'
+    | '/admin/audit-logs'
+    | '/admin/elections'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/results/$electionId'
     | '/vote/$electionId'
+    | '/admin/'
+    | '/admin/elections/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  ResultsElectionIdRoute: typeof ResultsElectionIdRoute
   VoteElectionIdRoute: typeof VoteElectionIdRoute
 }
 
@@ -139,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/vote/$electionId': {
       id: '/vote/$electionId'
       path: '/vote/$electionId'
@@ -146,15 +254,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VoteElectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/results/$electionId': {
+      id: '/results/$electionId'
+      path: '/results/$electionId'
+      fullPath: '/results/$electionId'
+      preLoaderRoute: typeof ResultsElectionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/elections': {
+      id: '/admin/elections'
+      path: '/elections'
+      fullPath: '/admin/elections'
+      preLoaderRoute: typeof AdminElectionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/elections/$id': {
+      id: '/admin/elections/$id'
+      path: '/$id'
+      fullPath: '/admin/elections/$id'
+      preLoaderRoute: typeof AdminElectionsIdRouteImport
+      parentRoute: typeof AdminElectionsRoute
+    }
   }
 }
 
+interface AdminElectionsRouteChildren {
+  AdminElectionsIdRoute: typeof AdminElectionsIdRoute
+}
+
+const AdminElectionsRouteChildren: AdminElectionsRouteChildren = {
+  AdminElectionsIdRoute: AdminElectionsIdRoute,
+}
+
+const AdminElectionsRouteWithChildren = AdminElectionsRoute._addFileChildren(
+  AdminElectionsRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminElectionsRoute: typeof AdminElectionsRouteWithChildren
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminElectionsRoute: AdminElectionsRouteWithChildren,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  ResultsElectionIdRoute: ResultsElectionIdRoute,
   VoteElectionIdRoute: VoteElectionIdRoute,
 }
 export const routeTree = rootRouteImport

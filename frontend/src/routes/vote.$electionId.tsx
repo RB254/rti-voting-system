@@ -1,100 +1,145 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Loader2 } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+import { Vote, ChevronLeft, ChevronRight, CheckCircle2, AlertTriangle, ArrowLeft, Send } from "lucide-react";
 import { toast } from "sonner";
+import { motion, AnimatePresence } from "framer-motion";
 import { AppShell } from "@/layouts/AppShell";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
-import { useElections } from "@/context/ElectionContext";
+import { useElections, type Election, type Candidate } from "@/context/ElectionContext";
+import { electionService } from "@/services/electionService";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/vote/$electionId")({
-  head: () => ({ meta: [{ title: "Cast your ballot — Kenya Railways" }] }),
-  component: () => <ProtectedRoute><BallotWizard /></ProtectedRoute>,
+  head: () => ({ meta: [{ title: "Vote — RTI Vote Connect" }] }),
+  component: () => (
+    <ProtectedRoute>
+      <VotePage />
+    </ProtectedRoute>
+  ),
 });
 
-function BallotWizard() {
+function VotePage() {
   const { electionId } = Route.useParams();
   const { user, markVoted } = useAuth();
-  const { elections, castBallot } = useElections();
+  const { castBallot } = useElections();
   const navigate = useNavigate();
-  const election = elections.find((e) => e.id === electionId);
 
-  const [step, setStep] = useState(0);
+  const [election, setElection] = useState<Election | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [step, setStep] = useState(0); // 0..n-1 = positions, n = confirm, n+1 = success
   const [selections, setSelections] = useState<Record<string, string>>({});
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  const [receiptRef, setReceiptRef] = useState("");
 
-  if (!election) {
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const e = await electionService.getElectionById(electionId);
+        setElection(e);
+      } catch {
+        toast.error("Election not found");
+        navigate({ to: "/dashboard" });
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [electionId]);
+
+  if (loading) {
     return (
       <AppShell>
-        <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-          <h1 className="serif-display text-3xl font-bold">Election not found.</h1>
-          <Link to="/dashboard"><Button className="mt-6 bg-maroon hover:bg-maroon-deep text-white">Back to dashboard</Button></Link>
+        <div className="min-h-[60vh] grid place-items-center">
+          <div className="h-8 w-8 rounded-full border-4 border-maroon border-t-transparent animate-spin" />
         </div>
       </AppShell>
     );
   }
 
-  if (user?.hasVotedIn.includes(election.id)) {
-    return (
-      <AppShell>
-        <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-          <CheckCircle2 className="h-12 w-12 text-terracotta mx-auto" />
-          <h1 className="serif-display text-3xl font-bold mt-4">Your ballot is already in the box.</h1>
-          <p className="mt-2 text-charcoal/60">You voted in this election. Ballots are final and anonymous.</p>
-          <Link to="/dashboard"><Button className="mt-6 bg-maroon hover:bg-maroon-deep text-white">Back to dashboard</Button></Link>
-        </div>
-      </AppShell>
-    );
-  }
+  if (!election || !user) return null;
 
+  const alreadyVoted = user.hasVotedIn?.includes(electionId);
   const positions = election.positions;
-  const isReview = step === positions.length;
-  const total = positions.length + 1;
-  const currentPosition = positions[step];
+  const totalSteps = positions.length + 1; // positions + confirmation
+  const isConfirmStep = step === positions.length;
+  const isSuccessStep = step === positions.length + 1;
 
-  const select = (positionId: string, candidateId: string) =>
-    setSelections((s) => ({ ...s, [positionId]: candidateId }));
+  if (election.status !== "active") {
+    return (
+      <AppShell>
+        <div className="min-h-[60vh] grid place-items-center">
+          <div className="text-center max-w-md">
+            <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto mb-4" />
+            <h1 className="serif-display text-2xl font-bold">Voting Not Available</h1>
+            <p className="mt-2 text-charcoal/60">
+              This election is currently <strong>{election.status}</strong>. Voting is only available while an election is active.
+            </p>
+            <Link to="/dashboard"><Button className="mt-6">Back to Dashboard</Button></Link>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
 
-  const next = () => {
-    if (!isReview && !selections[currentPosition.id]) {
-      toast.error("Please select a candidate to continue.");
-      return;
-    }
-    setStep((s) => Math.min(s + 1, positions.length));
+  const selectCandidate = (positionId: string, candidateId: string) => {
+    setSelections((prev) => ({ ...prev, [positionId]: candidateId }));
   };
 
-  const submit = async () => {
+  const handleSubmit = async () => {
     setSubmitting(true);
     try {
-      await castBallot({ electionId: election.id, selections, hasVotedIn: user!.hasVotedIn });
-      markVoted(election.id);
-      setDone(true);
-      setConfirmOpen(false);
-      toast.success("Ballot recorded. Thank you for voting.");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Submission failed");
-    } finally { setSubmitting(false); }
+      await castBallot({
+        electionId,
+        selections,
+        hasVotedIn: user.hasVotedIn || [],
+      });
+      markVoted(electionId);
+      setStep(positions.length + 1);
+    } catch (err: any) {
+      if (err?.response?.data?.message?.includes("already voted")) {
+        markVoted(electionId);
+        setStep(positions.length + 1);
+      } else {
+        toast.error(err?.response?.data?.message || "Failed to cast ballot. Please try again.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  if (done) {
+  // Unified Success/Already Voted screen
+  if (alreadyVoted || isSuccessStep) {
     return (
       <AppShell>
-        <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-          <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-            <CheckCircle2 className="h-16 w-16 text-terracotta mx-auto" />
+        <div className="min-h-[60vh] grid place-items-center py-12">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="text-center max-w-md"
+          >
+            <div className="h-24 w-24 rounded-full bg-green-100 grid place-items-center mx-auto mb-6">
+              <CheckCircle2 className="h-12 w-12 text-green-600" />
+            </div>
+            <h1 className="serif-display text-4xl font-bold text-green-700">Vote Confirmed</h1>
+            <p className="mt-3 text-charcoal/60">
+              Thank you! Your ballot has been successfully cast and recorded anonymously.
+            </p>
+            <div className="mt-6 bg-white border border-border rounded-xl p-5 shadow-sm text-left">
+              <div className="text-xs text-charcoal/50 uppercase tracking-widest font-semibold mb-2">Ballot Summary</div>
+              <div className="font-medium text-maroon mb-1">{election.title}</div>
+              <div className="text-sm text-charcoal/60">Status: <span className="font-medium text-green-600">Recorded Securely</span></div>
+              <div className="text-sm text-charcoal/60 mt-1">Date: {new Date().toLocaleString()}</div>
+            </div>
+            <div className="mt-8 flex gap-3 justify-center">
+              <Link to="/results/$electionId" params={{ electionId }}>
+                <Button variant="outline" className="gap-1">View Results</Button>
+              </Link>
+              <Link to="/dashboard">
+                <Button className="bg-maroon hover:bg-maroon-deep text-white">Back to Dashboard</Button>
+              </Link>
+            </div>
           </motion.div>
-          <h1 className="serif-display text-4xl font-bold mt-6">Ballot cast.</h1>
-          <p className="mt-3 text-charcoal/70 max-w-md mx-auto">
-            Your ballot was anonymised and committed to the vote ledger. No record links it back to you.
-          </p>
-          <Link to="/dashboard"><Button className="mt-8 bg-terracotta hover:bg-amber-gold text-white">Back to dashboard</Button></Link>
         </div>
       </AppShell>
     );
@@ -102,51 +147,78 @@ function BallotWizard() {
 
   return (
     <AppShell>
-      <section className="bg-maroon text-white py-10">
+      <section className="bg-maroon text-white py-6">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="text-xs uppercase tracking-widest text-amber-gold font-semibold">Step D · Ballot wizard</div>
-          <h1 className="mt-2 serif-display text-3xl sm:text-4xl font-bold">{election.title}</h1>
-          <div className="mt-6 flex items-center gap-2">
+          <button onClick={() => navigate({ to: "/dashboard" })} className="flex items-center gap-1 text-white/70 hover:text-white text-sm mb-2">
+            <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+          </button>
+          <h1 className="serif-display text-2xl font-bold">{election.title}</h1>
+          {/* Progress */}
+          <div className="mt-4 flex items-center gap-2">
             {positions.map((_, i) => (
-              <div key={i} className={`h-1.5 flex-1 rounded ${i < step ? "bg-amber-gold" : i === step ? "bg-white" : "bg-white/20"}`} />
+              <div key={i} className="flex items-center gap-2">
+                <div className={`h-8 w-8 rounded-full grid place-items-center text-xs font-bold transition-colors ${
+                  i < step ? "bg-green-500 text-white" : i === step ? "bg-white text-maroon" : "bg-white/20 text-white/50"
+                }`}>
+                  {i < step ? "✓" : i + 1}
+                </div>
+                {i < positions.length - 1 && (
+                  <div className={`w-8 h-0.5 ${i < step ? "bg-green-500" : "bg-white/20"}`} />
+                )}
+              </div>
             ))}
-            <div className={`h-1.5 flex-1 rounded ${isReview ? "bg-white" : "bg-white/20"}`} />
+            <div className="w-8 h-0.5 bg-white/20" />
+            <div className={`h-8 w-8 rounded-full grid place-items-center text-xs font-bold ${
+              isConfirmStep ? "bg-white text-maroon" : "bg-white/20 text-white/50"
+            }`}>
+              ✓
+            </div>
           </div>
-          <div className="mt-3 text-xs text-white/70">Step {step + 1} of {total}</div>
         </div>
       </section>
 
-      <section className="py-10">
+      <section className="py-8">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <AnimatePresence mode="wait">
-            {!isReview ? (
-              <motion.div key={currentPosition.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                <h2 className="serif-display text-3xl font-bold">{currentPosition.title}</h2>
-                <p className="mt-2 text-charcoal/60">Select one candidate.</p>
-                <div className="mt-6 grid gap-3">
-                  {currentPosition.candidates.map((c) => {
-                    const selected = selections[currentPosition.id] === c.id;
+            {!isConfirmStep ? (
+              // Position selection
+              <motion.div key={step} initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -20, opacity: 0 }} transition={{ duration: 0.2 }}>
+                <div className="mb-6">
+                  <div className="text-xs uppercase tracking-widest text-terracotta font-semibold">
+                    Position {step + 1} of {positions.length}
+                  </div>
+                  <h2 className="serif-display text-3xl font-bold mt-1">{positions[step].title}</h2>
+                  <p className="text-sm text-charcoal/60 mt-1">Select one candidate for this position.</p>
+                </div>
+
+                <div className="space-y-3">
+                  {positions[step].candidates.map((c) => {
+                    const isSelected = selections[positions[step].id] === c.id;
                     return (
                       <button
                         key={c.id}
-                        onClick={() => select(currentPosition.id, c.id)}
-                        className={`text-left rounded-2xl border-2 p-5 bg-white transition-all ${
-                          selected ? "border-terracotta shadow-md" : "border-border hover:border-maroon/40"
+                        onClick={() => selectCandidate(positions[step].id, c.id)}
+                        className={`w-full text-left p-5 rounded-2xl border-2 transition-all ${
+                          isSelected
+                            ? "border-maroon bg-maroon/5 shadow-sm"
+                            : "border-border bg-white hover:border-charcoal/30 hover:shadow-sm"
                         }`}
                       >
-                        <div className="flex items-start gap-4">
-                          <div className={`h-12 w-12 rounded-full grid place-items-center font-bold shrink-0 ${
-                            selected ? "bg-terracotta text-white" : "bg-input-gray text-charcoal/60"
+                        <div className="flex items-center gap-4">
+                          <div className={`h-12 w-12 rounded-full grid place-items-center text-sm font-bold shrink-0 ${
+                            isSelected ? "bg-maroon text-white" : "bg-input-gray text-charcoal/60"
                           }`}>
-                            {c.name.split(" ").map((s) => s[0]).slice(0, 2).join("")}
+                            {c.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-semibold text-lg">{c.name}</h3>
-                              {selected && <CheckCircle2 className="h-5 w-5 text-terracotta" />}
-                            </div>
-                            <div className="text-xs text-charcoal/50">{c.course}</div>
-                            <p className="mt-2 text-sm text-charcoal/70">{c.manifesto}</p>
+                            <h3 className="font-semibold">{c.name}</h3>
+                            <p className="text-xs text-charcoal/50">{c.course}</p>
+                            <p className="text-sm text-charcoal/70 mt-1">{c.manifesto}</p>
+                          </div>
+                          <div className={`h-6 w-6 rounded-full border-2 grid place-items-center shrink-0 transition-colors ${
+                            isSelected ? "border-maroon bg-maroon" : "border-charcoal/20"
+                          }`}>
+                            {isSelected && <div className="h-2.5 w-2.5 rounded-full bg-white" />}
                           </div>
                         </div>
                       </button>
@@ -155,73 +227,66 @@ function BallotWizard() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="review" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
-                <h2 className="serif-display text-3xl font-bold">Review your choices</h2>
-                <p className="mt-2 text-charcoal/60">Confirm before final submission. Ballots are anonymous and irreversible.</p>
-                <div className="mt-6 bg-white border border-border rounded-2xl divide-y divide-border">
-                  {positions.map((p) => {
-                    const candidate = p.candidates.find((c) => c.id === selections[p.id]);
+              // Confirmation
+              <motion.div key="confirm" initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
+                <h2 className="serif-display text-3xl font-bold mb-2">Review Your Ballot</h2>
+                <p className="text-sm text-charcoal/60 mb-6">Please review your selections carefully. Once submitted, your vote cannot be changed.</p>
+
+                <div className="space-y-3 mb-6">
+                  {positions.map((pos) => {
+                    const candidate = pos.candidates.find((c) => c.id === selections[pos.id]);
                     return (
-                      <div key={p.id} className="p-5 flex items-center justify-between gap-4">
-                        <div>
-                          <div className="text-xs uppercase tracking-widest text-charcoal/50">{p.title}</div>
-                          <div className="font-semibold mt-0.5">{candidate?.name ?? "—"}</div>
+                      <div key={pos.id} className="bg-white border border-border rounded-2xl p-5 flex items-center gap-4">
+                        <div className="h-10 w-10 rounded-full bg-green-100 text-green-700 grid place-items-center shrink-0">
+                          <CheckCircle2 className="h-5 w-5" />
                         </div>
-                        <button onClick={() => setStep(positions.indexOf(p))} className="text-xs text-maroon font-semibold underline underline-offset-2">
-                          Change
-                        </button>
+                        <div>
+                          <div className="text-xs text-charcoal/50 uppercase tracking-widest font-semibold">{pos.title}</div>
+                          <div className="font-semibold">{candidate?.name || "—"}</div>
+                          {candidate && <div className="text-xs text-charcoal/50">{candidate.course}</div>}
+                        </div>
                       </div>
                     );
                   })}
                 </div>
-                <div className="mt-6 flex items-start gap-3 rounded-xl bg-amber-gold/10 border border-amber-gold/30 p-4 text-sm">
-                  <ShieldCheck className="h-5 w-5 text-amber-gold shrink-0 mt-0.5" />
-                  <p className="text-charcoal/80">
-                    Once submitted, your ballot is stored without any reference to your Student ID.
-                    You cannot vote again in this election.
-                  </p>
+
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 mb-6">
+                  <strong>⚠️ Warning:</strong> After submitting, your vote is final and cannot be modified. Your ballot is anonymous — it cannot be traced back to you.
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          <div className="mt-10 flex justify-between gap-3">
-            <Button
-              variant="outline"
-              onClick={() => step === 0 ? navigate({ to: "/dashboard" }) : setStep((s) => s - 1)}
-            >
-              <ArrowLeft className="h-4 w-4" /> {step === 0 ? "Cancel" : "Back"}
+          {/* Navigation */}
+          <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
+            <Button variant="outline" disabled={step === 0} onClick={() => setStep((s) => s - 1)} className="gap-1">
+              <ChevronLeft className="h-4 w-4" /> Back
             </Button>
-            {!isReview ? (
-              <Button onClick={next} className="bg-maroon hover:bg-maroon-deep text-white">
-                Next <ArrowRight className="h-4 w-4" />
+
+            {isConfirmStep ? (
+              <Button
+                className="bg-green-600 hover:bg-green-700 text-white gap-2"
+                disabled={submitting}
+                onClick={handleSubmit}
+              >
+                {submitting ? (
+                  <><div className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Submitting…</>
+                ) : (
+                  <><Send className="h-4 w-4" /> Submit Ballot</>
+                )}
               </Button>
             ) : (
-              <Button onClick={() => setConfirmOpen(true)} className="bg-terracotta hover:bg-amber-gold text-white">
-                Submit vote <ArrowRight className="h-4 w-4" />
+              <Button
+                className="bg-maroon hover:bg-maroon-deep text-white gap-1"
+                disabled={!selections[positions[step]?.id]}
+                onClick={() => setStep((s) => s + 1)}
+              >
+                {step === positions.length - 1 ? "Review" : "Next"} <ChevronRight className="h-4 w-4" />
               </Button>
             )}
           </div>
         </div>
       </section>
-
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="serif-display text-2xl">Submit your final ballot?</DialogTitle>
-            <DialogDescription>
-              Ballots are final, anonymous, and cannot be modified after submission.
-              Your Student ID is recorded as "voted" — your choices are not.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={submitting}>Review again</Button>
-            <Button onClick={submit} disabled={submitting} className="bg-terracotta hover:bg-amber-gold text-white">
-              {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Committing…</> : "Confirm & submit"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </AppShell>
   );
 }

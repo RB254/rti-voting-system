@@ -1,13 +1,13 @@
 import { useEffect, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useAuth, type Role } from "@/context/AuthContext";
+import { useAuth, isAdminRole } from "@/context/AuthContext";
 
 interface Props {
   children: ReactNode;
-  requireRole?: Role;
+  requireAdmin?: boolean;
 }
 
-export function ProtectedRoute({ children, requireRole }: Props) {
+export function ProtectedRoute({ children, requireAdmin = false }: Props) {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -15,17 +15,36 @@ export function ProtectedRoute({ children, requireRole }: Props) {
     if (loading) return;
     if (!user) {
       navigate({ to: "/login" });
-    } else if (requireRole && user.role !== requireRole) {
+      return;
+    }
+    if (requireAdmin && !isAdminRole(user.role)) {
       navigate({ to: "/dashboard" });
     }
-  }, [user, loading, requireRole, navigate]);
+  }, [user, loading, requireAdmin, navigate]);
 
-  if (loading || !user || (requireRole && user.role !== requireRole)) {
+  if (loading) {
     return (
       <div className="min-h-screen grid place-items-center bg-canvas">
-        <div className="text-sm text-charcoal/60">Verifying credentials…</div>
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-8 w-8 rounded-full border-4 border-maroon border-t-transparent animate-spin" />
+          <div className="text-sm text-charcoal/60">Loading…</div>
+        </div>
       </div>
     );
   }
+
+  if (!user) return null;
+
+  if (requireAdmin && !isAdminRole(user.role)) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-canvas">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-charcoal">Access Denied</h1>
+          <p className="mt-2 text-charcoal/60">You do not have permission to access this page.</p>
+        </div>
+      </div>
+    );
+  }
+
   return <>{children}</>;
 }
